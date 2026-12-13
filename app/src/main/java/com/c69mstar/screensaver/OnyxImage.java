@@ -49,6 +49,12 @@ public final class OnyxImage {
         }
     }
 
+    /** Deletes the timestamped files that older versions created, keeping the single reusable image. */
+    public static void cleanup(Context c) {
+        deleteLegacy(c, findRow(c));
+        Prefs.log(c, "Removed older sleep images");
+    }
+
     private static boolean save(Context c, Bitmap bitmap) throws Exception {
         if (Build.VERSION.SDK_INT < 29) {
             Prefs.log(c, "This Android version has no shared Downloads collection");

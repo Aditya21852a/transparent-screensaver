@@ -10,8 +10,8 @@ android {
         applicationId = "com.c69mstar.screensaver"
         minSdk = 21
         targetSdk = 36
-        versionCode = 6
-        versionName = "5.1"
+        versionCode = 7
+        versionName = "5.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

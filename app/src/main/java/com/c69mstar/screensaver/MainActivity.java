@@ -102,6 +102,12 @@ public class MainActivity extends AppCompatActivity {
             Prefs.setActive(this, isChecked);
             status(isChecked ? "Screensaver on." : "Screensaver off.");
             if (isChecked) {
+                background.execute(() -> {
+                    try {
+                        OnyxImage.cleanup(this);
+                    } catch (Throwable ignored) {
+                    }
+                });
                 if (isSticker()) {
                     ensureReadThenSync();
                 } else {
@@ -163,6 +169,14 @@ public class MainActivity extends AppCompatActivity {
         });
 
         updateAll();
+
+        // Remove the timestamped images older versions left in Downloads; only the reusable one is kept.
+        background.execute(() -> {
+            try {
+                OnyxImage.cleanup(this);
+            } catch (Throwable ignored) {
+            }
+        });
     }
 
     @Override
