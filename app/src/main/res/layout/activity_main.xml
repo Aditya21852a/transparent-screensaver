@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/paper"
+    android:fillViewport="true"
+    tools:context=".MainActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Transparent Screensaver"
+            android:textColor="@color/ink"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/textDevice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="@color/ink_muted"
+            android:textSize="13sp"
+            tools:text="C69_M_STAR (?) · 758 x 1024 px" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="14dp"
+            android:layout_marginBottom="14dp"
+            android:background="@color/rule" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="1 · Your picture"
+            android:textColor="@color/ink"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="A PNG with a transparent background works best: the page under it shows through wherever the picture is clear."
+            android:textColor="@color/ink_muted"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/buttonPick"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Choose a PNG" />
+
+        <ImageView
+            android:id="@+id/imagePreview"
+            android:layout_width="match_parent"
+            android:layout_height="320dp"
+            android:layout_marginTop="10dp"
+            android:background="@color/wash"
+            android:contentDescription="Preview of the chosen picture over the panel"
+            android:scaleType="fitCenter" />
+
+        <TextView
+            android:id="@+id/textPreviewHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Grey is empty; it stays transparent on the tablet."
+            android:textColor="@color/ink_muted"
+            android:textSize="12sp" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="16dp"
+            android:background="@color/rule" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="2 · How it is drawn"
+            android:textColor="@color/ink"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/groupMode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="vertical">
+
+            <RadioButton
+                android:id="@+id/radioOverlay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Overlay (works on any Boox firmware)"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="32dp"
+                android:paddingBottom="6dp"
+                android:text="Keeps the exact page on screen and paints your PNG over it while asleep. Needs the accessibility service."
+                android:textColor="@color/ink_muted"
+                android:textSize="12sp" />
+
+            <RadioButton
+                android:id="@+id/radioCapture"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Capture the page (recommended)"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="32dp"
+                android:paddingBottom="6dp"
+                android:text="Screenshots the page just before sleep, then covers Boox's whole sleep screen with page + PNG. Boox's own style, lock mark, clock and bottom bar are hidden. No root needed; the accessibility service does the screenshot."
+                android:textColor="@color/ink_muted"
+                android:textSize="12sp" />
+
+            <RadioButton
+                android:id="@+id/radioSticker"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Boox Transparent style + sticker"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="32dp"
+                android:paddingBottom="6dp"
+                android:text="Replaces the PNG Boox's Transparent screensaver reads. No accessibility service, but Boox must be on the Transparent style and this app needs to know which sticker you picked."
+                android:textColor="@color/ink_muted"
+                android:textSize="12sp" />
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Fit"
+            android:textColor="@color/ink"
+            android:textSize="14sp" />
+
+        <RadioGroup
+            android:id="@+id/groupFit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/radioContain"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Whole picture"
+                android:textSize="14sp" />
+
+            <RadioButton
+                android:id="@+id/radioCover"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Fill the screen"
+                android:textSize="14sp" />
+        </RadioGroup>
+
+        <CheckBox
+            android:id="@+id/checkSafeArea"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Keep the picture inside the centre square"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="32dp"
+            android:text="Boox crops the sticker when the tablet sleeps on its side. On = the picture survives both orientations, a little smaller."
+            android:textColor="@color/ink_muted"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/textDelay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Wait after the screen turns off: 1.5 s"
+            android:textColor="@color/ink"
+            android:textSize="14sp" />
+
+        <SeekBar
+            android:id="@+id/seekDelay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="18"
+            android:progress="5" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="16dp"
+            android:background="@color/rule" />
+
+        <Switch
+            android:id="@+id/switchActive"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Screensaver active"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/buttonTest"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Show it for 4 seconds" />
+
+        <Button
+            android:id="@+id/buttonAccessibility"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Enable the overlay service" />
+
+        <Button
+            android:id="@+id/buttonOnyx"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Open Boox screensaver settings" />
+
+        <Button
+            android:id="@+id/buttonSync"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Write the sticker now" />
+
+        <Button
+            android:id="@+id/buttonRestore"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Put Boox's original sticker back" />
+
+        <TextView
+            android:id="@+id/textStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@color/wash"
+            android:padding="12dp"
+            android:textColor="@color/ink"
+            android:textSize="13sp"
+            tools:text="Ready" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Setup"
+            android:textColor="@color/ink"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Capture mode (recommended, no root):\n1. Choose a PNG.\n2. Pick “Capture the page”, switch Screensaver active on, and tap “Enable the overlay service” (rooted tablets get it switched on automatically; otherwise toggle “Transparent Screensaver overlay” in the list).\n3. Tap “Show it for 4 seconds” to check: the app screenshots this screen and lays your PNG over it.\n4. Lock the tablet. Boox's own sleep screen, lock mark, clock and bottom bar are covered; you see the page plus your PNG.\n\nOverlay mode (no capture):\n1. Choose a PNG.\n2. Pick “Overlay” and switch Screensaver active on.\n3. Enable the overlay service, and set Boox's screensaver style to Transparent (button below).\n4. Lock the tablet; after a moment the PNG appears over the page.\n\nSticker mode (needs Boox Lockscreen Stickers):\n1. In Boox, set the Transparent style and pick any Lockscreen sticker once.\n2. Choose “Boox Transparent style + sticker”, switch active on, tap “Write the sticker now”, approve Android's write request.\n\nTo go back, tap “Put Boox's original sticker back” (sticker mode) or switch the screensaver off."
+            android:textColor="@color/ink"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/textLog"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="24dp"
+            android:background="@color/wash"
+            android:fontFamily="monospace"
+            android:padding="10dp"
+            android:textColor="@color/ink_muted"
+            android:textSize="11sp"
+            tools:text="12:00:00  Ready" />
+
+    </LinearLayout>
+</ScrollView>

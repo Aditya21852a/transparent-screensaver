@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Keep the paper-and-ink theme in dark mode too; this is an E Ink tool. -->
+    <style name="Base.Theme.Screensaver" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorOnPrimary">@color/on_accent</item>
+        <item name="colorPrimaryContainer">@color/wash</item>
+        <item name="colorOnPrimaryContainer">@color/ink</item>
+        <item name="colorSurface">@color/paper</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:colorBackground">@color/paper</item>
+    </style>
+
+    <style name="Theme.Screensaver" parent="Base.Theme.Screensaver" />
+</resources>

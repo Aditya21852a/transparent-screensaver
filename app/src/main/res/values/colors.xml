@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="paper">#FFFFFFFF</color>
+    <color name="ink">#FF111111</color>
+    <color name="ink_muted">#FF666666</color>
+    <color name="rule">#FFBFBFBF</color>
+    <color name="wash">#FFF0F0F0</color>
+    <color name="accent">#FF000000</color>
+    <color name="on_accent">#FFFFFFFF</color>
+</resources>
