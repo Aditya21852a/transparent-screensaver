@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Transparent Screensaver</string>
     <string name="a11y_label">Transparent Screensaver overlay</string>
-    <string name="a11y_summary">Draws your PNG over the page while the tablet sleeps. It reads nothing on screen except one screenshot taken just before sleep.</string>
-    <string name="a11y_description">Keeps a transparent PNG over Boox\'s sleep screen. Just before the tablet sleeps it takes one screenshot of the page so the sleep screen can show that page with your picture on it; the screenshot is kept only inside this app. The service cannot read window content and does not observe your typing. It is removed the moment the screen turns on, so the lock screen and PIN pad are never covered.</string>
+    <string name="a11y_summary">Draws your PNG over the page while the tablet sleeps. It takes screenshots as you read so the sleep image is already up to date.</string>
+    <string name="a11y_description">Keeps a transparent PNG over Boox\'s sleep screen. While the screen is on it notices when the page changes and takes a screenshot so the sleep image can be refreshed before the tablet sleeps; no text is read. Screenshots are stored only inside this app and as the one sleep image in Pictures. It is removed the moment the screen turns on, so the lock screen and PIN pad are never covered.</string>
 </resources>

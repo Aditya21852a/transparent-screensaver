@@ -77,7 +77,7 @@ def build(desc_id, summary_id):
            0x01010020, 0x010101e9, 0x01010383, 0x01010641, 0, 0, 0]
     uri = 10
     attrs = [
-        (0x11, 0x4000),      # accessibilityEventTypes
+        (0x11, 0x1820),      # event types: window state | content changed | scrolled
         (0x11, 0x10),        # accessibilityFeedbackType
         (0x12, 0),           # canRetrieveWindowContent = false
         (0x12, 1),           # canTakeScreenshot = true

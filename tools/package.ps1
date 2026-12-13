@@ -12,7 +12,7 @@
 #   powershell -ExecutionPolicy Bypass -File tools\package.ps1 -Out C:\path\app.apk
 
 param(
-    [string]$Out = (Join-Path (Split-Path $PSScriptRoot -Parent) '..\TransparentScreensaver-5.3.apk'),
+    [string]$Out = (Join-Path (Split-Path $PSScriptRoot -Parent) '..\TransparentScreensaver-5.4.apk'),
     [string]$Sdk = "$env:LOCALAPPDATA\Android\Sdk"
 )
 

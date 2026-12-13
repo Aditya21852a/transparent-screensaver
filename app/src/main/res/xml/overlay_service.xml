@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  This service exists only for its overlay window. It cannot retrieve window content, does not request touch
-  exploration, gestures or key events, and ignores the one rare event type it subscribes to.
+  This service exists to take screenshots for Boox's sleep image and to notice when the page changes so that
+  image can be refreshed before the tablet sleeps. It cannot retrieve window content, does not request touch
+  exploration, gestures or key events, and reads no text.
 -->
 <accessibility-service
     xmlns:android="http://schemas.android.com/apk/res/android"
-    android:accessibilityEventTypes="typeAnnouncement"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeViewScrolled"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:canRetrieveWindowContent="false"
     android:canTakeScreenshot="true"

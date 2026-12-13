@@ -28,21 +28,26 @@ import android.view.accessibility.AccessibilityEvent;
 import java.io.File;
 
 /**
- * Captures the page before Boox sleeps and hands the finished composite to Boox's own sleep screen.
+ * Keeps Boox's standby image equal to the page currently on screen.
  *
  * <p>Boox runs its doze dream above every window an app can create, so an ordinary overlay cannot cover it.
- * Instead, Onyx accepts a public broadcast ({@code onyx.action.SCREENSAVER}, type 16) that replaces the image the
- * dream itself shows. This service takes a screenshot at the going-to-sleep broadcast - while the page is still
- * visible - draws the user's PNG over it, writes the result to Downloads and sends that broadcast. The dream repaints
- * from the new file, so the panel keeps the exact page with the chosen picture and none of Boox's lock mark or clock.</p>
+ * Instead Onyx accepts a public broadcast ({@code onyx.action.SCREENSAVER}, type 16) that points the dream at an
+ * image file, which Boox copies into {@code Pictures/}. Setting a <em>new</em> file at sleep time is too late,
+ * because the dream reads the standby image when it starts. So the app rewrites the existing Pictures file in
+ * place; the dream opens the same path and therefore sees the fresh pixels immediately, with no one-sleep lag.</p>
  *
- * <p>The accessibility service is used only for its screenshot permission; no window is added in capture mode.</p>
+ * <p>The accessibility service is used for its screenshot permission only; no text is read and no window is added
+ * in capture mode.</p>
  */
 public class OverlayService extends AccessibilityService {
     private static final String ACTION_DREAM_REFRESH = "onyx_dream_refresh";
     private static final String ACTION_DISPLAY_CHANGED = "onyx.action.DISPLAY_CHANGED_STATE";
     private static final String ACTION_GOING_TO_SLEEP = "com.onyx.action.ONYX_SYSTEM_GOING_TO_SLEEP";
     private static final int DISPLAY_ON = 2;
+    /** Wait this long after the page stops changing before screenshotting, so one page turn = one shot. */
+    private static final long SETTLE_MS = 700L;
+    /** Ceiling on how often the sleep image is refreshed while the screen is on. */
+    private static final long MIN_INTERVAL_MS = 1500L;
 
     private static volatile OverlayService instance;
 
@@ -57,6 +62,8 @@ public class OverlayService extends AccessibilityService {
     private boolean waitingForDisplay;
     private PowerManager.WakeLock wakeLock;
     private Runnable screenOffRunnable;
+    private Runnable refreshRunnable;
+    private long lastPublishMs;
     private boolean capturedThisSleep;
 
     private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
@@ -153,9 +160,37 @@ public class OverlayService extends AccessibilityService {
         return super.onUnbind(intent);
     }
 
+    /**
+     * Page turns and app switches emit accessibility events; on e-ink that is the only reliable hint that what is
+     * on the panel changed. Each one (debounced) stages a fresh sleep image, so the next sleep already shows it.
+     */
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
-        // The service exists for its window only; nothing on screen is read.
+        if (event == null) return;
+        if (!Prefs.active(this) || !Prefs.MODE_CAPTURE.equals(Prefs.mode(this))) return;
+        int type = event.getEventType();
+        if (type != AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+                && type != AccessibilityEvent.TYPE_VIEW_SCROLLED
+                && type != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            return;
+        }
+        if (!ScreensaverUtils.interactive(this)) return;
+        scheduleRefresh(0L);
+    }
+
+    /** Debounces a burst of events, then refreshes Boox's sleep image once the page has settled. */
+    private void scheduleRefresh(long extraDelayMs) {
+        if (refreshRunnable != null) main.removeCallbacks(refreshRunnable);
+        refreshRunnable = () -> {
+            refreshRunnable = null;
+            if (!Prefs.active(this) || !Prefs.MODE_CAPTURE.equals(Prefs.mode(this))) return;
+            if (!ScreensaverUtils.interactive(this)) return;
+            long now = System.currentTimeMillis();
+            if (now - lastPublishMs < MIN_INTERVAL_MS) return;
+            lastPublishMs = now;
+            captureNow(this::publishCapture);
+        };
+        main.postDelayed(refreshRunnable, SETTLE_MS + extraDelayMs);
     }
 
     @Override
@@ -176,11 +211,13 @@ public class OverlayService extends AccessibilityService {
         main.postDelayed(screenOffRunnable, delay);
     }
 
-    /** Screenshot of the page, taken on the going-to-sleep broadcast, before Boox draws its dream. */
+    /**
+     * One screenshot at the going-to-sleep broadcast, while the page is still visible. Normally the page-change
+     * refresh already staged this page; this covers content that changed without an accessibility event (for
+     * example the very first screen after opening an app).
+     */
     private void capturePage() {
         if (!Prefs.active(this) || !Prefs.MODE_CAPTURE.equals(Prefs.mode(this))) return;
-        // One capture and one publish per sleep. Boox reads the standby file when its dream starts, so this
-        // has to land before that; publishing a second time later only shows Onyx's hint and lags a page.
         if (capturedThisSleep) return;
         capturedThisSleep = true;
         captureNow(this::publishCapture);
@@ -281,8 +318,8 @@ public class OverlayService extends AccessibilityService {
     }
 
     /**
-     * Composes the page with the PNG, writes it to one reusable file in Downloads and points Boox's dream at it.
-     * This runs once, at the going-to-sleep broadcast, so the image is in place before the dream is drawn.
+     * Composes the page with the PNG and writes it over Boox's current sleep image in Pictures. Called after a
+     * page change and at the last sleep moment, so the dream reads fresh pixels from the same path.
      */
     private void publishCapture() {
         holdWakeLock();
@@ -424,12 +461,20 @@ public class OverlayService extends AccessibilityService {
         recycle();
         releaseWakeLock();
         Prefs.log(this, "Screen on; overlay removed");
+        // The page restored on wake is what the next sleep should show.
+        if (Prefs.active(this) && Prefs.MODE_CAPTURE.equals(Prefs.mode(this))) {
+            scheduleRefresh(1200L);
+        }
     }
 
     private void cancelScheduled() {
         if (screenOffRunnable != null) {
             main.removeCallbacks(screenOffRunnable);
             screenOffRunnable = null;
+        }
+        if (refreshRunnable != null) {
+            main.removeCallbacks(refreshRunnable);
+            refreshRunnable = null;
         }
         main.removeCallbacksAndMessages(null);
     }

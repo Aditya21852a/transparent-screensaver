@@ -13,6 +13,10 @@
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <!-- The overlay is drawn while the tablet dozes; a short wake lock covers the refresh. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Lets the app overwrite the one sleep image Boox keeps in Pictures and remove older copies. -->
+    <uses-permission
+        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
 
     <application
         android:allowBackup="false"

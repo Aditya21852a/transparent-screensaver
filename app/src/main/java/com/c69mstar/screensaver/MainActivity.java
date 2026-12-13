@@ -116,6 +116,10 @@ public class MainActivity extends AppCompatActivity {
                         status("Turning on “Transparent Screensaver overlay”…");
                         requestOverlayService();
                     }
+                    if (isCapture() && !ScreensaverUtils.allFilesAccess()) {
+                        status("Allow “All files access” so the app can manage Boox’s sleep image.");
+                        ScreensaverUtils.requestAllFilesAccess(this);
+                    }
                 }
             } else if (isSticker()) {
                 Prefs.log(this, "Sticker left in place; restore it if you want Boox's picture back");
@@ -250,7 +254,7 @@ public class MainActivity extends AppCompatActivity {
         if (sticker) {
             textHint.setText("Grey is empty; Boox shows the page snapshot through it. The centre square is what survives a sideways sleep.");
         } else if (capture) {
-            textHint.setText("Grey is empty. Capture mode screenshots the page before sleep, draws your PNG over it, and hands that picture to Boox's own sleep screen. Boox's style is replaced automatically.");
+            textHint.setText("Grey is empty. Capture mode screenshots the page shortly after it changes, draws your PNG over it, and rewrites the one sleep image Boox keeps — so the next sleep already shows where you stopped. Boox's lock mark and clock are replaced automatically.");
         } else {
             textHint.setText("Grey is empty; the page underneath shows through it on the tablet.");
         }

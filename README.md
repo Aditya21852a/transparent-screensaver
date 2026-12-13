@@ -11,19 +11,20 @@ This app instead replaces the image the dream itself displays.
 
 Capture mode:
 
-1. An accessibility service takes a screenshot at the `com.onyx.action.ONYX_SYSTEM_GOING_TO_SLEEP` broadcast,
-   while the page is still visible.
+1. Whenever the page changes (a page turn, a scroll, an app switch) the accessibility service waits for the
+   page to settle, then takes one screenshot while it is still visible.
 2. The screenshot is composited with the chosen PNG at the panel size (758 × 1024).
-3. The composite is written to `Downloads` under a **new** filename each sleep, because Boox copies the image
-   when it receives the broadcast. The previous file is deleted right afterwards, so only one image remains.
-   Old timestamped images are also deleted when the app opens.
-4. The app broadcasts `onyx.action.SCREENSAVER` with `type = 16` (screensaver), the file path and
-   `show_result_hint = false`.
-5. Boox's dream draws that file, so the panel keeps the exact page with the PNG on top.
+3. On first use Boox copies that image into `/storage/emulated/0/Pictures/transparent-sleep-*.png`. From then
+   on the app rewrites **that same file in place** on every refresh, so only **one** image ever exists.
+4. Because the image is staged before the tablet sleeps, the dream already shows the current page — there is no
+   one-sleep delay.
+5. Older `transparent-sleep-*` copies are deleted; files with any other name are never touched.
 
-This happens exactly once per sleep. There is no polling while you read, so battery use stays tiny.
+Each refresh is one screenshot plus one PNG encode, only after the page has been still for a moment; a
+`1.5 s` floor prevents bursts while flipping quickly. Nothing runs while the screen is off: no timers, no
+polling, no wake-ups during sleep.
 
-The broadcast is the same public interface used by the official Onyx SDK
+The broadcast that creates the first image is the same public interface used by the official Onyx SDK
 (`ScreenResourceManager.setScreensaver`) and by third-party screensaver apps.
 
 ## Requirements
@@ -31,6 +32,8 @@ The broadcast is the same public interface used by the official Onyx SDK
 - Onyx Boox C69 M Star (Android 11 / API 30). Other Boox models with the same `onyx.action.SCREENSAVER`
   receiver should work too.
 - The **Transparent Screensaver overlay** accessibility service enabled (used only for `takeScreenshot`).
+- **All files access** (`MANAGE_EXTERNAL_STORAGE`), so the app can rewrite Boox's image in `Pictures` and remove
+  old copies. Only names starting with `transparent-sleep` are ever deleted.
 - No root, no screen lock / PIN, no unlocked bootloader requirement.
 
 ## Modes
@@ -43,14 +46,14 @@ The broadcast is the same public interface used by the official Onyx SDK
 
 ## Usage
 
-1. Install `TransparentScreensaver-5.3.apk`.
+1. Install `TransparentScreensaver-5.4.apk`.
 2. Open the app and pick your PNG.
 3. Choose **Capture the page**, then enable the accessibility service if asked.
-4. Turn **Screensaver active** on.
-5. Press the power button. The next sleep screen is the captured page with your PNG.
+4. When asked, allow **All files access** so the app can manage Boox's sleep image in `Pictures`.
+5. Turn **Screensaver active** on.
+6. Read as usual; press the power button. The sleep screen is the page you were on, with your PNG.
 
-The log at the bottom of the app shows each step (`Captured the page…`, `Gave the page + PNG to Boox's sleep
-screen`).
+The log at the bottom of the app shows each step (`Captured the page…`, `Updated Boox's sleep image in place`).
 
 If a sleep screen does not update, open the app once and check that the service is still enabled; Android can
 disable accessibility services after a reboot.
@@ -60,7 +63,7 @@ disable accessibility services after a reboot.
 ```powershell
 $env:JAVA_HOME = 'C:\path\to\jdk-21'
 $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
-powershell -ExecutionPolicy Bypass -File tools\package.ps1 -Out ..\TransparentScreensaver-5.3.apk
+powershell -ExecutionPolicy Bypass -File tools\package.ps1 -Out ..\TransparentScreensaver-5.4.apk
 ```
 
 `tools\package.ps1` builds the debug APK, restores the `android:canTakeScreenshot` and
