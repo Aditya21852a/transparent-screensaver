@@ -14,8 +14,9 @@ Capture mode:
 1. An accessibility service takes a screenshot at the `com.onyx.action.ONYX_SYSTEM_GOING_TO_SLEEP` broadcast,
    while the page is still visible.
 2. The screenshot is composited with the chosen PNG at the panel size (758 × 1024).
-3. The composite is written to one fixed file in `Downloads` through MediaStore, overwriting the previous one.
-   Any old timestamped images are deleted when the app opens.
+3. The composite is written to `Downloads` under a **new** filename each sleep, because Boox copies the image
+   when it receives the broadcast. The previous file is deleted right afterwards, so only one image remains.
+   Old timestamped images are also deleted when the app opens.
 4. The app broadcasts `onyx.action.SCREENSAVER` with `type = 16` (screensaver), the file path and
    `show_result_hint = false`.
 5. Boox's dream draws that file, so the panel keeps the exact page with the PNG on top.
@@ -42,7 +43,7 @@ The broadcast is the same public interface used by the official Onyx SDK
 
 ## Usage
 
-1. Install `TransparentScreensaver-5.2.apk`.
+1. Install `TransparentScreensaver-5.3.apk`.
 2. Open the app and pick your PNG.
 3. Choose **Capture the page**, then enable the accessibility service if asked.
 4. Turn **Screensaver active** on.
@@ -59,7 +60,7 @@ disable accessibility services after a reboot.
 ```powershell
 $env:JAVA_HOME = 'C:\path\to\jdk-21'
 $env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
-powershell -ExecutionPolicy Bypass -File tools\package.ps1 -Out ..\TransparentScreensaver-5.2.apk
+powershell -ExecutionPolicy Bypass -File tools\package.ps1 -Out ..\TransparentScreensaver-5.3.apk
 ```
 
 `tools\package.ps1` builds the debug APK, restores the `android:canTakeScreenshot` and
